@@ -1,5 +1,5 @@
 // WeartherFit – shared widgets (match the Figma components).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';

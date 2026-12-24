@@ -1,7 +1,7 @@
 // Add item – Capture (camera UI).
 // The real camera + background removal come in the camera step.
 // For now the shutter uses a demo photo so the whole flow can be tried.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
 import '../../theme/app_spacing.dart';

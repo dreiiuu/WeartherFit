@@ -1,5 +1,5 @@
 // WeartherFit – Material 3 theme built from the design values.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';

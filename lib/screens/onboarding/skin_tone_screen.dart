@@ -1,5 +1,5 @@
 // Onboarding 2 – Skin tone (also opened from Profile with editing: true)
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/sample_closet.dart';
 import '../../state/app_state.dart';

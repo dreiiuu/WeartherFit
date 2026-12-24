@@ -1,5 +1,5 @@
 // Closet – Item detail
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
 import '../../state/app_state.dart';

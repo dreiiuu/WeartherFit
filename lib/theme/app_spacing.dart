@@ -1,5 +1,5 @@
 // WeartherFit – spacing, corner radius and shadow (same as Figma "Layout").
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Space {
   Space._();

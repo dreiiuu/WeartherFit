@@ -1,7 +1,7 @@
 // Today – live weather, setting toggle, outfit picks, feedback sheet.
 // Includes the Figma states: offline, not enough items, out of suggestions,
 // worn confirmation.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/sample_closet.dart';
 import '../../logic/outfit_picker.dart';
@@ -51,10 +51,12 @@ class _TodayScreenState extends State<TodayScreen> {
         lon: appState.city.lon,
         forceRefresh: force,
       );
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _weather = w;
         _weatherError = null;
       });
+      }
     } catch (_) {
       if (mounted) setState(() => _weatherError = "Couldn't get the weather yet. Pull down to retry.");
     } finally {

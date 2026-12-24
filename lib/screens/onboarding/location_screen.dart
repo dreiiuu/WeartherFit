@@ -1,7 +1,7 @@
 // Onboarding 5 – Location, and 5b – Type my city
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/weather_service.dart';
 import '../../state/app_state.dart';

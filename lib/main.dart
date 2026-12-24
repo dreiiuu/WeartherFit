@@ -1,6 +1,6 @@
 // WeartherFit – app entry point.
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'screens/home_shell.dart';

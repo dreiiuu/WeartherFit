@@ -1,6 +1,6 @@
 // WeartherFit – text styles (same as the Figma text styles).
 // Font: Plus Jakarta Sans via google_fonts.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';

@@ -1,5 +1,5 @@
 // Onboarding 4 – Comfort traits (also opened from Profile with editing: true)
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_state.dart';
 import '../../theme/app_spacing.dart';

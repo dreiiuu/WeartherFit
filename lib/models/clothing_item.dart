@@ -1,5 +1,5 @@
 // WeartherFit – data models.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ItemCategory { top, bottom, layer }
 

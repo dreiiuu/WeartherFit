@@ -1,6 +1,6 @@
 // Setup – Morning notice (last onboarding step)
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/daily_notice.dart';
 import '../../state/app_state.dart';

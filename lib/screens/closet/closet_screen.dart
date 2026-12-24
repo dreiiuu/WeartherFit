@@ -1,5 +1,5 @@
 // Closet – grid with Tops/Bottoms/Layers tabs, color filter, empty state.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
 import '../../state/app_state.dart';

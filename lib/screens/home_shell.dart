@@ -1,5 +1,5 @@
 // Main app shell: bottom navigation with Today, Closet, Profile.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'closet/closet_screen.dart';
 import 'profile/profile_screen.dart';

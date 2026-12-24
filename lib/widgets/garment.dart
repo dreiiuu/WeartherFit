@@ -1,6 +1,6 @@
 // WeartherFit – clothing illustration (same shapes as the Figma mockups).
 // Shown until real photos are added with the camera feature.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/clothing_item.dart';

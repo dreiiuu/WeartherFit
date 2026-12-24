@@ -1,5 +1,5 @@
 // WeartherFit – colors (same values as the Figma "Color" variables).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   AppColors._();

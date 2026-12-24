@@ -1,5 +1,5 @@
 // Add item – Tag details (also used for "Edit details" on an existing item).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
 import '../../state/app_state.dart';

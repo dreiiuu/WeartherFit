@@ -1,5 +1,5 @@
 // Add item – Confirm colors (lighting can shift colors, so the user can fix them).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
 import '../../theme/app_colors.dart';

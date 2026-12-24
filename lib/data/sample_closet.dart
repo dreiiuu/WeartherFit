@@ -1,7 +1,7 @@
 // WeartherFit – sample closet (2 sweaters, 5 polos, 3 shirts,
 // 5 pants, 2 shorts, 1 jogger) so screens have something to show.
 // Replace with your real clothes once the database is in.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/clothing_item.dart';
 

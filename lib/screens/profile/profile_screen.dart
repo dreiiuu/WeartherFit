@@ -1,5 +1,5 @@
 // Profile – style settings, morning notice, data (backup + reset).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/sample_closet.dart';
 import '../../state/app_state.dart';
