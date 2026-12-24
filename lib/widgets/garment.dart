@@ -1,9 +1,12 @@
 // WeartherFit – clothing illustration (same shapes as the Figma mockups).
-// Shown until real photos are added with the camera feature.
+// Shown for items that have no photo.
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/clothing_item.dart';
+import '../services/photo_store.dart';
 import '../theme/app_colors.dart';
 
 const _shirt =
@@ -35,22 +38,77 @@ class Garment extends StatelessWidget {
   }
 }
 
-/// Photo well: tinted rounded box with the garment centered.
-class GarmentPhoto extends StatelessWidget {
+/// Photo well: the item's own photo, or the drawing if it has none.
+class GarmentPhoto extends StatefulWidget {
   final ClothingItem item;
   final double height;
   final double garmentSize;
-  const GarmentPhoto({super.key, required this.item, this.height = 96, this.garmentSize = 64});
+
+  /// A new photo that isn't saved yet (add-item screens).
+  final Uint8List? unsavedPhoto;
+  const GarmentPhoto({
+    super.key,
+    required this.item,
+    this.height = 96,
+    this.garmentSize = 64,
+    this.unsavedPhoto,
+  });
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: height,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.subtle,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        alignment: Alignment.center,
-        child: Garment(item: item, size: garmentSize),
-      );
+  State<GarmentPhoto> createState() => _GarmentPhotoState();
+}
+
+class _GarmentPhotoState extends State<GarmentPhoto> {
+  Uint8List? _saved;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(GarmentPhoto old) {
+    super.didUpdateWidget(old);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final name = widget.item.photo;
+    _saved = name == null ? null : PhotoStore.cached(name);
+    if (name == null || _saved != null) return;
+    try {
+      final bytes = await PhotoStore.load(name);
+      // The tile may be showing another item by now.
+      if (mounted && widget.item.photo == name) setState(() => _saved = bytes);
+    } catch (_) {
+      // Keep the drawing if the photo can't be read.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = widget.unsavedPhoto ?? _saved;
+    final drawing = Garment(item: widget.item, size: widget.garmentSize);
+    return Container(
+      height: widget.height,
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.subtle,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.center,
+      child: photo == null
+          ? drawing
+          : Image.memory(
+              photo,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => drawing,
+            ),
+    );
+  }
 }

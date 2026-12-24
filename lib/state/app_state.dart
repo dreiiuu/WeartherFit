@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/closet_repository.dart';
 import '../data/sample_closet.dart';
 import '../models/clothing_item.dart';
+import '../services/photo_store.dart';
 import '../services/weather_service.dart';
 
 const comfortGroups = {
@@ -80,6 +81,10 @@ class AppState extends ChangeNotifier {
 
   /// "Delete everything" in Profile.
   Future<void> resetAll() async {
+    for (final item in closet) {
+      final photo = item.photo;
+      if (photo != null) await PhotoStore.delete(photo);
+    }
     closet.clear();
     feedback.clear();
     skinTone = 6;

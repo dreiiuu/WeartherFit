@@ -33,6 +33,9 @@ class ClothingItem {
   int timesWorn;
   bool neverSuggest;
 
+  /// Name of the saved photo, or null to show the drawing instead.
+  String? photo;
+
   ClothingItem({
     required this.id,
     required this.name,
@@ -45,6 +48,7 @@ class ClothingItem {
     this.lastWorn,
     this.timesWorn = 0,
     this.neverSuggest = false,
+    this.photo,
   });
 
   bool get isLight => color.computeLuminance() > 0.45;
@@ -61,6 +65,7 @@ class ClothingItem {
         'lastWorn': lastWorn?.toIso8601String(),
         'timesWorn': timesWorn,
         'neverSuggest': neverSuggest,
+        'photo': photo,
       };
 
   factory ClothingItem.fromJson(Map<String, dynamic> j) => ClothingItem(
@@ -75,6 +80,7 @@ class ClothingItem {
         lastWorn: j['lastWorn'] == null ? null : DateTime.parse(j['lastWorn'] as String),
         timesWorn: j['timesWorn'] as int? ?? 0,
         neverSuggest: j['neverSuggest'] as bool? ?? false,
+        photo: j['photo'] as String?,
       );
 }
 

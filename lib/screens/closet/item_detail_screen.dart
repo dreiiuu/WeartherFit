@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
+import '../../services/photo_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -41,6 +42,8 @@ class ItemDetailScreen extends StatelessWidget {
     );
     if (ok == true) {
       appState.update(() => appState.closet.remove(item));
+      final photo = item.photo;
+      if (photo != null) await PhotoStore.delete(photo);
       if (context.mounted) Navigator.pop(context);
     }
   }

@@ -15,7 +15,14 @@ import 'tag_details_screen.dart';
 
 class ConfirmColorsScreen extends StatefulWidget {
   final ClothingItem draft;
-  const ConfirmColorsScreen({super.key, required this.draft});
+  final Uint8List? photo;
+  final bool colorWasFound;
+  const ConfirmColorsScreen({
+    super.key,
+    required this.draft,
+    this.photo,
+    this.colorWasFound = false,
+  });
 
   @override
   State<ConfirmColorsScreen> createState() => _ConfirmColorsScreenState();
@@ -90,15 +97,19 @@ class _ConfirmColorsScreenState extends State<ConfirmColorsScreen> {
               ? null
               : () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => TagDetailsScreen(item: d, isNew: true)),
+                    MaterialPageRoute(builder: (_) => 
+                      TagDetailsScreen(item: d, isNew: true, photo: widget.photo)),
                   ),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Retake photo')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(widget.photo == null ? 'Back' : 'Retake photo')),
       ],
       children: [
-        GarmentPhoto(item: d, height: 220, garmentSize: 170),
+        GarmentPhoto(item: d, height: 220, garmentSize: 170, unsavedPhoto: widget.photo),
         gap(20),
-        Text('We found this color', style: AppText.subtitle),
+        Text(
+          widget.colorWasFound ? 'We found this color' : 'What color is it?',
+          style: AppText.subtitle,
+        ),
         gap(12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
