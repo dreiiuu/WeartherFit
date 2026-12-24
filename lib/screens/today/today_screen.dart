@@ -116,13 +116,13 @@ class _TodayScreenState extends State<TodayScreen> {
       builder: (_) => const _FeedbackSheet(),
     );
     if (reasons == null) return;
-    appState.feedback.add(FeedbackEntry(
-      topId: o.top.id,
-      bottomId: o.bottom.id,
-      liked: false,
-      reasons: reasons,
-      feelsLike: _weather?.feelsLike,
-    ));
+    appState.update(() => appState.feedback.add(FeedbackEntry(
+          topId: o.top.id,
+          bottomId: o.bottom.id,
+          liked: false,
+          reasons: reasons,
+          feelsLike: _weather?.feelsLike,
+        )));
     setState(() => _pick++);
   }
 

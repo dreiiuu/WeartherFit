@@ -48,6 +48,34 @@ class ClothingItem {
   });
 
   bool get isLight => color.computeLuminance() > 0.45;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'category': category.name,
+        'type': type,
+        'color': color.toARGB32(),
+        'colorName': colorName,
+        'fabric': fabric,
+        'fit': fit,
+        'lastWorn': lastWorn?.toIso8601String(),
+        'timesWorn': timesWorn,
+        'neverSuggest': neverSuggest,
+      };
+
+  factory ClothingItem.fromJson(Map<String, dynamic> j) => ClothingItem(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        category: ItemCategory.values.byName(j['category'] as String),
+        type: j['type'] as String,
+        color: Color(j['color'] as int),
+        colorName: j['colorName'] as String,
+        fabric: j['fabric'] as String,
+        fit: j['fit'] as String,
+        lastWorn: j['lastWorn'] == null ? null : DateTime.parse(j['lastWorn'] as String),
+        timesWorn: j['timesWorn'] as int? ?? 0,
+        neverSuggest: j['neverSuggest'] as bool? ?? false,
+      );
 }
 
 /// One 👍/👎 answer. Saved now, used by the learning step later.
@@ -67,4 +95,22 @@ class FeedbackEntry {
     this.feelsLike,
     DateTime? date,
   }) : date = date ?? DateTime.now();
+
+  Map<String, dynamic> toJson() => {
+        'topId': topId,
+        'bottomId': bottomId,
+        'liked': liked,
+        'reasons': reasons.toList(),
+        'feelsLike': feelsLike,
+        'date': date.toIso8601String(),
+      };
+
+  factory FeedbackEntry.fromJson(Map<String, dynamic> j) => FeedbackEntry(
+        topId: j['topId'] as String,
+        bottomId: j['bottomId'] as String,
+        liked: j['liked'] as bool,
+        reasons: {for (final r in j['reasons'] as List? ?? const []) r as String},
+        feelsLike: (j['feelsLike'] as num?)?.toDouble(),
+        date: DateTime.parse(j['date'] as String),
+      );
 }

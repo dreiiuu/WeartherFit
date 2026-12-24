@@ -1,9 +1,10 @@
 // WeartherFit – app-wide state.
-// Profile settings are saved on the phone (shared_preferences).
-// The closet stays in memory for now; the Drift database replaces this later.
+// Everything is saved on the phone: settings here, and the closet and
+// feedback through ClosetRepository.
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/closet_repository.dart';
 import '../data/sample_closet.dart';
 import '../models/clothing_item.dart';
 import '../services/weather_service.dart';
@@ -17,6 +18,8 @@ const comfortGroups = {
 const defaultCity = CityResult('Quezon City', 'Metro Manila, Philippines', 14.676, 121.044);
 
 class AppState extends ChangeNotifier {
+  final _repository = ClosetRepository();
+
   int skinTone = 6; // 1–10
   String undertone = 'Warm'; // Warm, Cool, Neutral
   final Set<String> comfort = {'I sweat easily', 'I get cold in air-con'};
@@ -47,6 +50,20 @@ class AppState extends ChangeNotifier {
     noticeOn = p.getBool('wf_notice_on') ?? false;
     onboarded = p.getBool('wf_onboarded') ?? false;
     city = await WeatherService().loadHomeCity() ?? defaultCity;
+
+    // First launch: nothing saved yet, so the sample closet stays.
+    final savedCloset = await _repository.loadCloset();
+    if (savedCloset != null) {
+      closet
+        ..clear()
+        ..addAll(savedCloset);
+    }
+    final savedFeedback = await _repository.loadFeedback();
+    if (savedFeedback != null) {
+      feedback
+        ..clear()
+        ..addAll(savedFeedback);
+    }
   }
 
   Future<void> save() async {
@@ -57,6 +74,8 @@ class AppState extends ChangeNotifier {
     await p.setBool('wf_notice_on', noticeOn);
     await p.setBool('wf_onboarded', onboarded);
     await WeatherService().saveHomeCity(city);
+    await _repository.saveCloset(closet);
+    await _repository.saveFeedback(feedback);
   }
 
   /// "Delete everything" in Profile.
@@ -71,6 +90,8 @@ class AppState extends ChangeNotifier {
     onboarded = false;
     final p = await SharedPreferences.getInstance();
     await p.clear();
+    // Save the empty closet, so the sample clothes don't come back on restart.
+    await _repository.saveCloset(closet);
     notifyListeners();
   }
 }
