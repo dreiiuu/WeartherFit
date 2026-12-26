@@ -1,4 +1,6 @@
 // Closet – Item detail
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/clothing_item.dart';
@@ -9,6 +11,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/common.dart';
 import '../../widgets/garment.dart';
+import '../add_item/confirm_colors_screen.dart';
 import '../add_item/tag_details_screen.dart';
 
 class ItemDetailScreen extends StatelessWidget {
@@ -22,6 +25,28 @@ class ItemDetailScreen extends StatelessWidget {
     if (days == 0) return 'Today';
     if (days == 1) return 'Yesterday';
     return '$days days ago';
+  }
+
+  Future<void> _changeColor(BuildContext context) async {
+    final name = item.photo;
+    Uint8List? photo;
+    try {
+      if (name != null) photo = await PhotoStore.load(name);
+    } catch (_) {
+      // The other ways to pick a color still work without the photo.
+    }
+    if (!context.mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ConfirmColorsScreen(
+          // Edit a copy, so "Cancel" leaves the item as it was.
+          draft: ClothingItem.fromJson(item.toJson()),
+          photo: photo,
+          editing: item,
+        ),
+      ),
+    );
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -75,7 +100,11 @@ class ItemDetailScreen extends StatelessWidget {
             children: [
               ColorDot(color: item.color, size: 20),
               hgap(8),
-              Text(item.colorName, style: AppText.label),
+              Expanded(child: Text(item.colorName, style: AppText.label)),
+              TextButton(
+                onPressed: () => _changeColor(context),
+                child: const Text('Change color'),
+              ),
             ],
           ),
           gap(12),

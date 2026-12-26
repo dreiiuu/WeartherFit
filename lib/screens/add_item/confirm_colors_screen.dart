@@ -1,27 +1,38 @@
 // Add item – Confirm colors (lighting can shift colors, so the user can fix them).
-// Three ways to correct it: the light/dark slider, the color picker, or a hex code.
+// Four ways to correct it: the light/dark slider, the color picker, a hex code,
+// or the dropper, which takes the color straight from the photo.
+// Also used to change the color of an item already in the closet.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../logic/color_tools.dart';
+import '../../logic/type_guess.dart';
 import '../../models/clothing_item.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/color_picker_sheet.dart';
 import '../../widgets/common.dart';
 import '../../widgets/garment.dart';
+import 'photo_dropper_screen.dart';
 import 'tag_details_screen.dart';
 
 class ConfirmColorsScreen extends StatefulWidget {
   final ClothingItem draft;
   final Uint8List? photo;
   final bool colorWasFound;
+  final TypeGuess? guess;
+
+  /// The saved item to change, or null when adding a new one.
+  final ClothingItem? editing;
   const ConfirmColorsScreen({
     super.key,
     required this.draft,
     this.photo,
     this.colorWasFound = false,
+    this.guess,
+    this.editing,
   });
 
   @override
@@ -85,29 +96,67 @@ class _ConfirmColorsScreenState extends State<ConfirmColorsScreen> {
     if (c != null && mounted) _useColor(c);
   }
 
+  Future<void> _openDropper(Uint8List photo) async {
+    FocusScope.of(context).unfocus();
+    final c = await pickColorFromPhoto(context, photo);
+    if (c != null && mounted) _useColor(c);
+  }
+
+  void _done() {
+    final d = widget.draft;
+    final saved = widget.editing;
+    if (saved != null) {
+      appState.update(() => saved
+        ..color = d.color
+        ..colorName = d.colorName);
+      Navigator.pop(context);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TagDetailsScreen(
+          item: d,
+          isNew: true,
+          photo: widget.photo,
+          guess: widget.guess,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = widget.draft;
+    final photo = widget.photo;
+    final editing = widget.editing != null;
     return FlowScaffold(
-      title: 'Check the colors',
+      title: editing ? 'Change the color' : 'Check the colors',
       actions: [
         PrimaryButton(
-          label: 'Looks right',
-          onPressed: !_hexIsValid
-              ? null
-              : () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => 
-                      TagDetailsScreen(item: d, isNew: true, photo: widget.photo)),
-                  ),
+          label: editing ? 'Save color' : 'Looks right',
+          onPressed: _hexIsValid ? _done : null,
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(widget.photo == null ? 'Back' : 'Retake photo')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(editing ? 'Cancel' : (photo == null ? 'Back' : 'Retake photo'))),
       ],
       children: [
         GarmentPhoto(item: d, height: 220, garmentSize: 170, unsavedPhoto: widget.photo),
+        if (photo != null) ...[
+          gap(12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _openDropper(photo),
+              icon: const Icon(Icons.colorize, size: 20),
+              label: const Text('Pick the color from the photo'),
+            ),
+          ),
+        ],
         gap(20),
         Text(
-          widget.colorWasFound ? 'We found this color' : 'What color is it?',
+          editing
+              ? 'Current color'
+              : (widget.colorWasFound ? 'We found this color' : 'What color is it?'),
           style: AppText.subtitle,
         ),
         gap(12),

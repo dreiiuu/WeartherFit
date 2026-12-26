@@ -13,7 +13,7 @@ extension ItemCategoryLabel on ItemCategory {
 
 /// Choices shown on the Tag Details screen.
 const typesByCategory = {
-  ItemCategory.top: ['Polo', 'Shirt', 'T-shirt', 'Dri-fit'],
+  ItemCategory.top: ['Polo', 'Shirt', 'T-shirt', 'Long sleeve', 'Dri-fit'],
   ItemCategory.bottom: ['Pants', 'Shorts', 'Joggers'],
   ItemCategory.layer: ['Sweater', 'Hoodie', 'Jacket'],
 };

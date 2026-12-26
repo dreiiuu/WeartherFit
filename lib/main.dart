@@ -22,6 +22,16 @@ Future<void> main() async {
   }
 
   await appState.load();
+
+  // Set the morning notice again on every launch. Android can drop it after an
+  // update, or if the phone's battery saver closes the app.
+  if (!kIsWeb && appState.noticeOn) {
+    try {
+      await scheduleDailyNotice(lat: appState.city.lat, lon: appState.city.lon);
+    } catch (_) {
+      // Same as above: never block the app from opening.
+    }
+  }
   runApp(const WeartherFitApp());
 }
 

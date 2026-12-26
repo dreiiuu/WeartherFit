@@ -1,0 +1,9 @@
+Hoodie
+Jacket
+Longsleeve
+Pants
+Polo
+Shirt
+Shorts
+Sweater
+T-shirt

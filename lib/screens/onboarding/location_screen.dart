@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/daily_notice.dart';
 import '../../services/weather_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
@@ -119,6 +120,10 @@ class _TypeCityScreenState extends State<TypeCityScreen> {
     if (city == null) return;
     appState.update(() => appState.city = city);
     if (widget.editing) {
+      // The morning notice has to use the new city too.
+      if (appState.noticeOn) {
+        scheduleDailyNotice(lat: city.lat, lon: city.lon).ignore();
+      }
       Navigator.pop(context);
     } else {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const NoticeSetupScreen()));

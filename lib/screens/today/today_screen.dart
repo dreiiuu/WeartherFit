@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/sample_closet.dart';
 import '../../logic/outfit_picker.dart';
+import '../../logic/taste.dart';
 import '../../models/clothing_item.dart';
 import '../../services/weather_service.dart';
 import '../../state/app_state.dart';
@@ -31,8 +32,11 @@ class _TodayScreenState extends State<TodayScreen> {
   String? _weatherError;
   bool _loading = true;
   WearSetting _setting = WearSetting.commute;
-  int _pick = 0;
-  bool _worn = false;
+
+  /// How many outfits to offer before "You've seen all good combos".
+  static const _perRound = 3;
+  int _rejected = 0; // in this round
+  Outfit? _wornOutfit; // keeps showing after "Wear this"
   bool _leastWorn = false;
   String _cityKey = '';
 
@@ -86,7 +90,7 @@ class _TodayScreenState extends State<TodayScreen> {
       appState.feedback.add(FeedbackEntry(
         topId: o.top.id, bottomId: o.bottom.id, liked: true, feelsLike: _weather?.feelsLike));
     });
-    setState(() => _worn = true);
+    setState(() => _wornOutfit = o);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -101,7 +105,7 @@ class _TodayScreenState extends State<TodayScreen> {
               o.bottom.timesWorn = before.$4;
               if (appState.feedback.isNotEmpty) appState.feedback.removeLast();
             });
-            if (mounted) setState(() => _worn = false);
+            if (mounted) setState(() => _wornOutfit = null);
           },
         ),
       ));
@@ -123,7 +127,9 @@ class _TodayScreenState extends State<TodayScreen> {
           reasons: reasons,
           feelsLike: _weather?.feelsLike,
         )));
-    setState(() => _pick++);
+    if (!mounted) return;
+    setState(() => _rejected++);
+    showSnack(context, learnedMessage(reasons, _weather?.feelsLike));
   }
 
   @override
@@ -144,6 +150,8 @@ class _TodayScreenState extends State<TodayScreen> {
               setting: _setting,
               comfort: appState.comfort,
               undertone: appState.undertone,
+              skin: skinTones[appState.skinTone - 1],
+              feedback: appState.feedback,
               leastWornFirst: _leastWorn,
             );
             return RefreshIndicator(
@@ -167,9 +175,9 @@ class _TodayScreenState extends State<TodayScreen> {
                     value: _setting,
                     onChanged: (s) => setState(() {
                       _setting = s;
-                      _pick = 0;
+                      _rejected = 0;
                       _leastWorn = false;
-                      _worn = false;
+                      _wornOutfit = null;
                     }),
                   ),
                   gap(14),
@@ -186,7 +194,8 @@ class _TodayScreenState extends State<TodayScreen> {
   List<Widget> _picksSection(List<Outfit> outfits) {
     final tops = appState.closet.where((i) => i.category == ItemCategory.top).length;
     final bottoms = appState.closet.where((i) => i.category == ItemCategory.bottom).length;
-    final hasOutfit = outfits.isNotEmpty && _pick < outfits.length;
+    final worn = _wornOutfit;
+    final hasOutfit = worn != null || (outfits.isNotEmpty && _rejected < _perRound);
 
     Widget title(String right) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -218,18 +227,19 @@ class _TodayScreenState extends State<TodayScreen> {
           buttonLabel: 'Show least-worn items',
           onPressed: () => setState(() {
             _leastWorn = true;
-            _pick = 0;
+            _rejected = 0;
           }),
         ),
       ];
     }
-    final o = outfits[_pick];
+    // The list is scored again after every 👎, so the first one is always the best.
+    final o = worn ?? outfits.first;
     return [
-      title('${_pick + 1} of ${outfits.length}'),
+      title(worn != null ? '' : '${_rejected + 1} of $_perRound'),
       gap(12),
       _OutfitCard(
         outfit: o,
-        worn: _worn,
+        worn: worn != null,
         onWear: () => _wear(o),
         onReject: () => _reject(o),
       ),
@@ -361,7 +371,7 @@ class _OutfitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layer = outfit.layer;
+    final layerNote = outfit.layerNote;
     return WfCard(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -396,8 +406,7 @@ class _OutfitCard extends StatelessWidget {
               ColorDot(color: skinTones[appState.skinTone - 1]),
               hgap(8),
               Expanded(
-                child: Text('Suits your ${appState.undertone.toLowerCase()} undertone',
-                    style: AppText.captionMuted),
+                child: Text(outfit.colorNote, style: AppText.captionMuted),
               ),
             ],
           ),
@@ -407,11 +416,11 @@ class _OutfitCard extends StatelessWidget {
             runSpacing: 8,
             children: [for (final w in outfit.why) WfChip(label: w)],
           ),
-          if (layer != null) ...[
+          if (layerNote != null) ...[
             gap(14),
             NoteRow(
               icon: Icons.ac_unit,
-              text: 'Heading somewhere with air-con? Bring your ${layer.name.toLowerCase()}.',
+              text: layerNote,
               background: AppColors.coolSubtle,
               iconColor: AppColors.cool,
               textColor: AppColors.cool,

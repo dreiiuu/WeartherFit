@@ -58,6 +58,9 @@ String colorNameFor(Color color) {
   return best;
 }
 
+/// CIELAB: how light it is (0–100), then green–red, then blue–yellow.
+(double, double, double) labOf(Color color) => _lab(color.toARGB32());
+
 (double, double, double) _lab(int rgb) {
   double linear(int v) {
     final c = v / 255;

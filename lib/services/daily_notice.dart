@@ -18,12 +18,16 @@
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'weather_service.dart';
 
 const dailyWeatherTask = 'weartherfit_daily_weather';
+const _testTask = 'weartherfit_test_notice';
+const _lastRunKey = 'wf_notice_last_run';
 const _channelId = 'daily_weather';
 const _channelName = 'Daily weather';
 
@@ -66,12 +70,34 @@ void callbackDispatcher() {
         lon: (input['lon'] as num).toDouble(),
         forceRefresh: true,
       );
-      await showWeatherNotice(snap);
+      final isTest = input['test'] == true;
+      await showWeatherNotice(snap, id: isTest ? 2 : 1);
+      await _saveLastRun('sent');
       return true;
-    } catch (_) {
+    } catch (e) {
+      await _saveLastRun('failed: $e');
       return false; // WorkManager will retry later
     }
   });
+}
+
+/// Remembers how the last background run went, so Profile can show it.
+Future<void> _saveLastRun(String result) async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(_lastRunKey, [DateTime.now().toIso8601String(), result]);
+  } catch (_) {
+    // Only a note for testing; never let it break the notice.
+  }
+}
+
+/// When the background notice last ran and what happened, or null if never.
+Future<(DateTime, String)?> lastNoticeRun() async {
+  final p = await SharedPreferences.getInstance();
+  await p.reload(); // it was written by the background part of the app
+  final saved = p.getStringList(_lastRunKey);
+  if (saved == null || saved.length != 2) return null;
+  return (DateTime.parse(saved[0]), saved[1]);
 }
 
 // ---------------------------------------------------------------------------
@@ -99,10 +125,10 @@ Future<bool> requestNotificationPermission() async {
   return granted ?? false;
 }
 
-Future<void> showWeatherNotice(WeatherSnapshot s) async {
+Future<void> showWeatherNotice(WeatherSnapshot s, {int id = 1}) async {
   await _initNotifications();
   await _plugin.show(
-    id: 1,
+    id: id,
     title: buildNoticeTitle(s),
     body: buildNoticeText(s),
     notificationDetails: const NotificationDetails(
@@ -147,4 +173,21 @@ Future<void> scheduleDailyNotice({
 }
 
 /// For the Profile switch "Morning weather notice" → off.
-Future<void> cancelDailyNotice() => Workmanager().cancelByUniqueName(dailyWeatherTask);
+Future<void> cancelDailyNotice() async {
+  if (kIsWeb) return;
+  await Workmanager().cancelByUniqueName(dailyWeatherTask);
+}
+
+/// Sends one notice now, and one from the background about a minute later,
+/// the same way the morning notice is sent.
+Future<void> testNotice({required double lat, required double lon}) async {
+  await showWeatherNotice(await WeatherService().getToday(lat: lat, lon: lon));
+  await Workmanager().registerOneOffTask(
+    _testTask,
+    dailyWeatherTask,
+    initialDelay: const Duration(minutes: 1),
+    existingWorkPolicy: ExistingWorkPolicy.replace,
+    constraints: Constraints(networkType: NetworkType.connected),
+    inputData: {'lat': lat, 'lon': lon, 'test': true},
+  );
+}

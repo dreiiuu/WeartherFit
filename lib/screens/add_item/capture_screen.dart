@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../logic/color_detector.dart';
 import '../../logic/color_tools.dart';
+import '../../logic/type_guess.dart';
 import '../../models/clothing_item.dart';
+import '../../services/type_detector.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/common.dart';
@@ -38,7 +40,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
       if (file == null) return; // cancelled
       final bytes = await file.readAsBytes();
       final color = await detectMainColor(bytes);
-      if (mounted) _continue(photo: bytes, color: color);
+      final guess = await TypeDetector.detect(bytes);
+      if (mounted) _continue(photo: bytes, color: color, guess: guess);
     } catch (_) {
       if (mounted) {
         showSnack(
@@ -53,13 +56,13 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
   }
 
-  void _continue({Uint8List? photo, Color? color}) {
+  void _continue({Uint8List? photo, Color? color, TypeGuess? guess}) {
     final c = color ?? const Color(0xFF9A9A9A);
     final draft = ClothingItem(
       id: 'item_${DateTime.now().millisecondsSinceEpoch}',
       name: 'New item',
-      category: ItemCategory.top,
-      type: 'Polo',
+      category: guess?.category ?? ItemCategory.top,
+      type: guess?.type ?? 'Polo',
       color: c,
       colorName: colorNameFor(c),
       fabric: 'Cotton',
@@ -72,6 +75,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
           draft: draft,
           photo: photo,
           colorWasFound: color != null,
+          guess: guess,
         ),
       ),
     );
@@ -114,7 +118,15 @@ class _CaptureScreenState extends State<CaptureScreen> {
                   ),
                   alignment: Alignment.center,
                   child: _busy
-                      ? const CircularProgressIndicator(color: white)
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(color: white),
+                            gap(16),
+                            Text('Looking at your photo…',
+                                style: AppText.label.copyWith(color: white)),
+                          ],
+                        )
                       : SingleChildScrollView(
                           child: Column(
                             children: [
